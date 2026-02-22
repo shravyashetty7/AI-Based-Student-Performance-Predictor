@@ -1,0 +1,20 @@
+<!doctype html>
+<html>
+<head>
+  <title>Single Prediction</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="container">
+    <h2>Prediction</h2>
+    <p>Predicted performance: <strong>{{ pred }}</strong></p>
+    <h3>Input</h3>
+    <ul>
+      {% for k,v in data.items() %}
+        <li>{{k}} : {{v}}</li>
+      {% endfor %}
+    </ul>
+    <p><a href="/predict">Back</a></p>
+  </div>
+</body>
+</html>

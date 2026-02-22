@@ -1,0 +1,3 @@
+model,accuracy
+RandomForest,0.7041666666666667
+GaussianNB,0.4625

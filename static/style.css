@@ -1,0 +1,7 @@
+
+body { font-family: Arial, sans-serif; background:#f7f7f7; color:#222; }
+.container { max-width:900px; margin:30px auto; background:white; padding:20px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+h1,h2,h3 { color:#111; }
+.nav a { margin-right:10px; }
+.data { width:100%; border-collapse:collapse; }
+.data th, .data td { border:1px solid #ddd; padding:6px; font-size:13px; }

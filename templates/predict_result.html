@@ -1,0 +1,16 @@
+<!doctype html>
+<html>
+<head>
+  <title>Prediction Results</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="container">
+    <h2>Batch Prediction Results (first 50 rows)</h2>
+    {% for table in tables %}
+      {{ table|safe }}
+    {% endfor %}
+    <p><a href="/predict">Back</a></p>
+  </div>
+</body>
+</html>

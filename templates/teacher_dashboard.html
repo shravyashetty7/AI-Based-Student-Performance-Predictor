@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Dashboard | Student Predictor</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"> 
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #6C63FF, #89CFF0);
+      min-height: 100vh;
+    }
+    .container-box {
+      background: rgba(255,255,255,0.95);
+      border-radius: 20px;
+      padding: 30px;
+      margin-top: 30px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+    h2 {
+      color: #6C63FF;
+      font-weight: 700;
+    }
+    .btn-main {
+      background-color: #6C63FF;
+      color: white;
+      border-radius: 10px;
+      border: none;
+      padding: 10px 20px;
+    }
+    .btn-main:hover {
+      background-color: #5548d9;
+    }
+  </style>
+</head>
+<body>
+  <div class="container container-box">
+    <div class="text-center mb-4">
+      <h2>🎓 Teacher Dashboard</h2>
+      <p>Welcome, {{ session['user_name'] }}</p>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <!-- CSV Upload -->
+    <h5>📂 Upload Student CSV</h5>
+    <form method="POST" enctype="multipart/form-data">
+      <div class="row mb-3">
+        <div class="col-md-8">
+          <input type="file" name="file" class="form-control" accept=".csv">
+        </div>
+        <div class="col-md-4">
+          <button type="submit" class="btn-main w-100">Upload & Predict</button>
+        </div>
+      </div>
+    </form>
+
+    <hr>
+
+    <!-- Manual Entry -->
+    <h5>✏️ Enter Student Details Manually</h5>
+    <form method="POST" class="row g-3">
+      <div class="col-md-6"><input type="text" name="name" class="form-control" placeholder="Name" required></div>
+      <div class="col-md-3"><input type="number" name="age" class="form-control" placeholder="Age" required></div>
+      <div class="col-md-3"><input type="number" step="0.1" name="attendance_percent" class="form-control" placeholder="Attendance %" required></div>
+
+      <div class="col-md-4"><input type="number" step="0.1" name="study_time_hrs_per_week" class="form-control" placeholder="Study Time (hrs/week)" required></div>
+      <div class="col-md-4"><input type="number" step="0.1" name="previous_year_marks" class="form-control" placeholder="Previous Marks" required></div>
+      <div class="col-md-4"><input type="number" step="0.1" name="sports_score" class="form-control" placeholder="Sports Score"></div>
+
+      <div class="col-md-4"><input type="number" step="0.1" name="cultural_score" class="form-control" placeholder="Cultural Score"></div>
+      <div class="col-md-4"><input type="number" name="extra_curricular_count" class="form-control" placeholder="Extra Activities Count"></div>
+      <div class="col-md-4"><input type="number" step="0.1" name="avg_sleep_hrs" class="form-control" placeholder="Avg Sleep (hrs)"></div>
+
+      <div class="col-md-4">
+         <label>Gender</label>
+        <select name="gender" class="form-select">
+          <option>Male</option><option>Female</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+         <label>Education</label>
+        <select name="parental_education" class="form-select">
+          <option>Graduate</option><option>Postgraduate</option><option>School</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+         <label>Internet Access</label>
+        <select name="internet_access" class="form-select">
+          <option>Yes</option><option>No</option>
+        </select>
+      </div>
+
+      <div class="text-center mt-3">
+        <button type="submit" class="btn-main">Predict Performance</button>
+      </div>
+    </form>
+
+    <hr>
+
+    <!-- Results -->
+    <h5>📋 Previous Predictions</h5>
+    {% if records %}
+      <table class="table table-bordered table-striped mt-3">
+        <thead class="table-primary">
+          <tr>
+            <th>Student Name</th>
+            <th>Performance</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in records %}
+            <tr>
+              <td>{{ row[0] }}</td>
+              <td>{{ row[1] }}</td>
+              <td>{{ row[2] }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="text-center text-muted mt-3">No predictions yet.</p>
+    {% endif %}
+  </div>
+  
+</body>
+</html>

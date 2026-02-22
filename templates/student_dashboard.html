@@ -1,0 +1,26 @@
+<!doctype html>
+<html>
+<head>
+  <title>Student Dashboard</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background:#f0f4ff; }
+    .container { max-width:700px; margin:50px auto; background:white; padding:25px; border-radius:12px; box-shadow:0 4px 20px rgba(0,0,0,0.05); }
+    table { width:100%; border-collapse:collapse; }
+    th, td { border:1px solid #ccc; padding:10px; text-align:center; }
+    th { background:#6c5ce7; color:white; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🎓 Student Dashboard</h2>
+    <p>Welcome, {{ session['user_name'] }}!</p>
+    <table>
+      <tr><th>Student Name</th><th>Performance</th><th>Date</th></tr>
+      {% for r in records %}
+      <tr><td>{{ r[0] }}</td><td>{{ r[1] }}</td><td>{{ r[2] }}</td></tr>
+      {% endfor %}
+    </table>
+    <p><a href="/logout">Logout</a></p>
+  </div>
+</body>
+</html>

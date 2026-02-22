@@ -1,0 +1,9 @@
+# train_and_eval.ipynb (preparing as plain text instructions)
+# Use the dataset/student_data.csv to re-run training and evaluation.
+# Example steps (in Python):
+#
+# import pandas as pd
+# from sklearn.model_selection import train_test_split
+# ...
+#
+# The full training used a RandomForest and GaussianNB and saved the best model to models/model_joblib.pkl

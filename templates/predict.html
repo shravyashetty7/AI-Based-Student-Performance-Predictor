@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Predict Student Performance</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #74ebd5 0%, #ACB6E5 100%);
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 800px;
+      background: #fff;
+      margin: 60px auto;
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+    h2 {
+      color: #333;
+      margin-bottom: 10px;
+    }
+    p {
+      color: #555;
+      font-size: 15px;
+      margin-bottom: 25px;
+    }
+    form {
+      text-align: left;
+      margin-top: 30px;
+    }
+    label {
+      display: block;
+      margin: 10px 0 6px;
+      font-weight: 600;
+      color: #333;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 15px;
+      transition: all 0.3s ease;
+    }
+    input:focus, select:focus {
+      border-color: #74b9ff;
+      box-shadow: 0 0 5px rgba(116, 185, 255, 0.5);
+      outline: none;
+    }
+    .upload-section {
+      background: #f7faff;
+      padding: 20px;
+      border-radius: 10px;
+      border: 1px dashed #74b9ff;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+    button {
+      background: #0984e3;
+      color: #fff;
+      border: none;
+      padding: 12px 20px;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      width: 100%;
+    }
+    button:hover {
+      background: #74b9ff;
+    }
+    .divider {
+      text-align: center;
+      margin: 25px 0;
+      font-weight: 600;
+      color: #999;
+    }
+    .back-link {
+      display: inline-block;
+      margin-top: 20px;
+      color: #0984e3;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .back-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🎓 Predict Student Performance</h2>
+    <p>Upload student data or fill out the form below to predict performance level (High, Medium, or Low).</p>
+
+    <form method="post" enctype="multipart/form-data">
+      <div class="upload-section">
+        <h3>📁 Upload CSV File</h3>
+        <p style="font-size:14px;color:#555;">Required columns: 
+          <br><code>age, attendance_percent, study_time_hrs_per_week, previous_year_marks, sports_score, cultural_score, extra_curricular_count, avg_sleep_hrs, gender, parental_education, internet_access</code>
+        </p>
+        <input type="file" name="file" accept=".csv">
+      </div>
+
+      <div class="divider">OR</div>
+
+      <h3>🧍 Enter Single Student Details</h3>
+      <label>Age</label><input name="age" type="number" required>
+      <label>Attendance (%)</label><input name="attendance_percent" type="number" step="0.1" required>
+      <label>Study Time (hours/week)</label><input name="study_time_hrs_per_week" type="number" step="0.1" required>
+      <label>Previous Year Marks</label><input name="previous_year_marks" type="number" step="0.1" required>
+      <label>Sports Score (0–10)</label><input name="sports_score" type="number" step="0.1" required>
+      <label>Cultural Score (0–10)</label><input name="cultural_score" type="number" step="0.1" required>
+      <label>Extra Curricular Count</label><input name="extra_curricular_count" type="number" required>
+      <label>Average Sleep Hours</label><input name="avg_sleep_hrs" type="number" step="0.1" required>
+      <label>Gender</label>
+      <select name="gender">
+        <option>Male</option>
+        <option>Female</option>
+        <option>Other</option>
+      </select>
+      <label>Parental Education</label>
+      <select name="parental_education">
+        <option>High School</option>
+        <option>Bachelor</option>
+        <option>Master</option>
+        <option>PhD</option>
+        <option>None</option>
+      </select>
+      <label>Internet Access</label>
+      <select name="internet_access">
+        <option>Yes</option>
+        <option>No</option>
+      </select>
+
+      <button type="submit">🚀 Predict Performance</button>
+    </form>
+
+    <a href="/" class="back-link">← Back to Home</a>
+  </div>
+</body>
+</html>

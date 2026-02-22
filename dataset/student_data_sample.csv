@@ -1,0 +1,215 @@
+name,age,attendance_percent,study_time_hrs_per_week,previous_year_marks,sports_score,cultural_score,extra_curricular_count,avg_sleep_hrs,gender,parental_education,internet_access
+Aarav,17,92,15,85,6,5,2,7,Male,Graduate,Yes
+Diya,16,85,12,78,5,8,1,8,Female,Post-Graduate,Yes
+Kiran,18,73,9,65,7,6,0,6,Male,High School,No
+Priya,17,96,18,90,4,7,3,8,Female,Graduate,Yes
+Rohit,16,82,10,72,9,5,2,6,Male,High School,No
+Meena,17,88,14,80,6,9,1,7,Female,Post-Graduate,Yes
+Arjun,18,68,8,60,8,4,2,6,Male,Graduate,No
+Sanjana,17,94,16,87,5,7,1,8,Female,Graduate,Yes
+Vikram,16,76,9,70,7,6,0,7,Male,High School,No
+Sneha,18,89,13,82,5,8,2,7,Female,Post-Graduate,Yes
+
+
+<!doctype html>
+<html>
+<head>
+  <title>About Model</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="container">
+    <h2>Model Info & Evaluation</h2>
+    {% if eval %}
+      <ul>
+        <li>Random Forest accuracy: {{ eval.rf_accuracy }}</li>
+        <li>Gaussian NB accuracy: {{ eval.gnb_accuracy }}</li>
+        <li>Chosen model: {{ eval.chosen_model }}</li>
+        <li>Chosen model accuracy: {{ eval.chosen_model_accuracy }}</li>
+      </ul>
+    {% else %}
+      <p>No evaluation info available.</p>
+    {% endif %}
+    <p><a href="/">Home</a></p>
+  </div>
+</body>
+</html>
+
+@app.route("/student_dashboard")
+@login_required("Student")
+def student_dashboard():
+    conn = sqlite3.connect(DB_PATH)
+    cur = conn.cursor()
+    cur.execute("SELECT student_name, performance, created_at FROM predictions WHERE student_name=?", (session["user_name"],))
+    records = cur.fetchall()
+    conn.close()
+    return render_template("student_dashboard.html", records=records)
+
+
+@app.route("/teacher_dashboard", methods=["GET", "POST"])
+@login_required("Teacher")
+def teacher_dashboard():
+    user_id = session["user_id"]
+    conn = sqlite3.connect(DB_PATH)
+    cur = conn.cursor()
+
+    if request.method == "POST":
+        file = request.files.get("file")
+        if not file or file.filename == "":
+            flash("Please upload a CSV file.", "warning")
+            return redirect(url_for("teacher_dashboard"))
+
+        if not allowed(file.filename):
+            flash("Only CSV files are allowed.", "danger")
+            return redirect(url_for("teacher_dashboard"))
+
+        import pandas as pd
+        from werkzeug.utils import secure_filename
+        fname = secure_filename(file.filename)
+        upload_path = os.path.join(BASE_DIR, "dataset", fname)
+        file.save(upload_path)
+        df = pd.read_csv(upload_path)
+        preds = model.predict(df)
+        df["predicted_performance"] = preds
+
+        # Save predictions in DB
+        for _, row in df.iterrows():
+            cur.execute("""
+                INSERT INTO predictions (user_id, student_name, age, attendance, study_time, previous_marks, sports, cultural, performance)
+                VALUES (?,?,?,?,?,?,?,?,?)
+            """, (
+                user_id,
+                str(row.get("name", "Unknown")),
+                row.get("age"),
+                row.get("attendance_percent"),
+                row.get("study_time_hrs_per_week"),
+                row.get("previous_year_marks"),
+                row.get("sports_score"),
+                row.get("cultural_score"),
+                row.get("predicted_performance")
+            ))
+        conn.commit()
+        flash("Predictions uploaded and saved successfully!", "success")
+
+    # Always fetch previous records to display
+    cur.execute("SELECT student_name, performance, created_at FROM predictions WHERE user_id=?", (user_id,))
+    records = cur.fetchall()
+    conn.close()
+    return render_template("teacher_dashboard.html", records=records)
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Teacher Dashboard</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(120deg, #74b9ff, #a29bfe);
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 900px;
+      margin: 60px auto;
+      background: #fff;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 6px 30px rgba(0,0,0,0.1);
+    }
+    h2 {
+      color: #2d3436;
+      text-align: center;
+      margin-bottom: 25px;
+    }
+    form {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    input[type="file"] {
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      width: 70%;
+    }
+    button {
+      background: #0984e3;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      margin-left: 10px;
+    }
+    button:hover {
+      background: #74b9ff;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 25px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+      font-size: 14px;
+    }
+    th {
+      background: #0984e3;
+      color: white;
+    }
+    tr:nth-child(even) {
+      background-color: #f1f2f6;
+    }
+    .logout {
+      text-align: right;
+      margin-bottom: 10px;
+    }
+    .logout a {
+      text-decoration: none;
+      color: #d63031;
+      font-weight: 600;
+    }
+    .logout a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logout">
+      <a href="/logout">Logout</a>
+    </div>
+    <h2>👩‍🏫 Teacher Dashboard</h2>
+
+    <form method="POST" enctype="multipart/form-data">
+      <label for="file"><strong>Upload Student CSV:</strong></label><br><br>
+      <input type="file" name="file" id="file" accept=".csv" required>
+      <button type="submit">Predict & Save</button>
+    </form>
+
+    {% if records %}
+    <h3 style="text-align:center; color:#2d3436;">Your Past Predictions</h3>
+    <table>
+      <tr>
+        <th>Student Name</th>
+        <th>Performance</th>
+        <th>Date</th>
+      </tr>
+      {% for r in records %}
+      <tr>
+        <td>{{ r[0] }}</td>
+        <td>{{ r[1] }}</td>
+        <td>{{ r[2] }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}
+    <p style="text-align:center; color:#636e72;">No predictions yet. Upload a CSV file to start!</p>
+    {% endif %}
+  </div>
+</body>
+</html>
+
